@@ -1,0 +1,40 @@
+/* src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg: #000;
+  --muted: #94a3b8;
+  --accent-from: #06b6d4; /* cyan-400 */
+  --accent-to: #3b82f6;   /* blue-500 */
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: #fff;
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* small utility for gradient text headings */
+.gradient-text {
+  background-image: linear-gradient(90deg,var(--accent-from),var(--accent-to));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* saved badge */
+.badge {
+  background: linear-gradient(90deg,var(--accent-from),var(--accent-to));
+  color: white;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
