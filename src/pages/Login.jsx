@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { login } from "../api/auth";
-import storage from "../utils/storage";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -12,7 +11,7 @@ export default function Login() {
     const data = await login(form);
 
     if (data.token) {
-      storage.setItem("byan:token", data.token);
+      localStorage.setItem("token", data.token);
       setMsg("Login Successful 🎉");
     } else {
       setMsg(data.error);

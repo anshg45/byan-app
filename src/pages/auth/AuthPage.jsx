@@ -1,7 +1,4 @@
 import React, { useState } from "react";
-import storage from "../../utils/storage";
-import { GoogleLogin } from '@react-oauth/google';
-import { jwtDecode } from "jwt-decode";
 
 export default function AuthPage({ openPage }) {
 
@@ -25,41 +22,11 @@ export default function AuthPage({ openPage }) {
     const data = await res.json();
 
     if (data.token) {
-      storage.setItem("byan:token", data.token);
+      localStorage.setItem("byan:token", data.token);
       alert("Login Successful 🎉");
       openPage("dashboard");
     } else {
       alert(data.error || "Something went wrong");
-    }
-  };
-
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      const decoded = jwtDecode(credentialResponse.credential);
-      console.log("Google User:", decoded);
-
-      const res = await fetch("http://localhost:5000/auth/google", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          email: decoded.email, 
-          name: decoded.name, 
-          googleId: decoded.sub 
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data.token) {
-        storage.setItem("byan:token", data.token);
-        alert("Google Login Successful 🎉");
-        openPage("dashboard");
-      } else {
-        alert(data.error || "Google Login Failed");
-      }
-    } catch (error) {
-      console.error("Google Auth Error", error);
-      alert("Google Auth Failed");
     }
   };
 
@@ -74,7 +41,7 @@ export default function AuthPage({ openPage }) {
 
         {mode === "signup" && (
           <input
-            className="w-full mb-3 p-2 bg-gray-800 rounded border border-gray-700 focus:border-cyan-500 outline-none"
+            className="w-full mb-3 p-2 bg-gray-800 rounded"
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -82,14 +49,14 @@ export default function AuthPage({ openPage }) {
         )}
 
         <input
-          className="w-full mb-3 p-2 bg-gray-800 rounded border border-gray-700 focus:border-cyan-500 outline-none"
+          className="w-full mb-3 p-2 bg-gray-800 rounded"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
 
         <input
-          className="w-full mb-3 p-2 bg-gray-800 rounded border border-gray-700 focus:border-cyan-500 outline-none"
+          className="w-full mb-3 p-2 bg-gray-800 rounded"
           placeholder="Password"
           type="password"
           value={password}
@@ -97,41 +64,14 @@ export default function AuthPage({ openPage }) {
         />
 
         <button
-          className="w-full bg-cyan-600 hover:bg-cyan-700 py-2 rounded font-semibold transition-colors"
+          className="w-full bg-red-600 py-2 rounded"
           onClick={submitForm}
         >
           {mode === "login" ? "Login" : "Signup"}
         </button>
 
-        <div className="my-4 flex items-center justify-between">
-            <span className="h-px bg-gray-700 w-full"></span>
-            <span className="text-gray-500 px-2 text-sm">OR</span>
-            <span className="h-px bg-gray-700 w-full"></span>
-        </div>
-
-        {/* 
-            GOOGLE LOGIN - REQUIRES VALID CLIENT ID IN main.jsx
-            Uncomment this block after adding your Google Client ID
-        */}
-        {/*
-        <div className="flex justify-center">
-            <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={() => {
-                    console.log('Login Failed');
-                    alert("Google Login Failed");
-                }}
-                theme="filled_black"
-                shape="pill"
-            />
-        </div>
-        */}
-        <div className="text-center text-xs text-gray-600 italic">
-            (Google Login disabled - config required)
-        </div>
-
         <p
-          className="mt-4 text-sm text-cyan-400 cursor-pointer text-center hover:underline"
+          className="mt-3 text-sm text-red-300 cursor-pointer"
           onClick={() => setMode(mode === "login" ? "signup" : "login")}
         >
           {mode === "login"
@@ -140,7 +80,7 @@ export default function AuthPage({ openPage }) {
         </p>
 
         <p
-          className="mt-2 text-sm text-gray-500 cursor-pointer text-center hover:text-white"
+          className="mt-3 text-sm text-gray-400 cursor-pointer"
           onClick={() => openPage("home")}
         >
           ← back to home

@@ -7,7 +7,9 @@ export default function ProfessionalTemplate({ data }) {
       {/* Left Sidebar */}
       <div className="w-1/3 bg-gray-900 text-white p-8">
         <div className="mb-8">
-            <h1 className="text-3xl font-bold leading-tight mb-4">{data.personal.name || "YOUR NAME"}</h1>
+            {data.personal.name && (
+              <h1 className="text-3xl font-bold leading-tight mb-4">{data.personal.name}</h1>
+            )}
             <div className="text-sm text-gray-300 space-y-3">
                 {data.personal.email && <div className="break-words flex items-center gap-2"><span>📧</span> {data.personal.email}</div>}
                 {data.personal.phone && <div className="flex items-center gap-2"><span>📱</span> {data.personal.phone}</div>}
@@ -48,46 +50,39 @@ export default function ProfessionalTemplate({ data }) {
       {/* Right Content */}
       <div className="w-2/3 p-10">
         
-        {/* Summary */}
-        {(data.summary || !data.hasData) && (
-            <div className="mb-8">
-                <h3 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-2 mb-4 uppercase tracking-wide">Profile</h3>
-                <p className="text-gray-700 leading-relaxed text-left text-sm break-words">
-                    {data.summary || <span className="text-gray-400 italic">Add your professional profile...</span>}
-                </p>
-            </div>
+        {(data.summary) && (
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-2 mb-4 uppercase tracking-wide">Profile</h3>
+            <p className="text-gray-700 leading-relaxed text-left text-sm break-words">
+              {data.summary}
+            </p>
+          </div>
         )}
 
-        {/* Experience */}
-        {(data.experience?.length > 0 || !data.hasData) && (
+        {(data.experience?.length > 0) && (
             <div className="mb-8">
                 <h3 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-2 mb-4 uppercase tracking-wide">Experience</h3>
                 <div className="space-y-6">
-                    {data.experience?.length > 0 ? data.experience.map((exp, i) => (
+                    {data.experience.map((exp, i) => (
                         <div key={i}>
                             <h4 className="font-bold text-lg text-gray-900">{exp.title}</h4>
                             <p className="text-sm text-gray-600 mt-2 whitespace-pre-wrap leading-relaxed text-left break-words">{exp.desc}</p>
                         </div>
-                    )) : (
-                        <div className="text-gray-400 italic text-sm">Add experience details...</div>
-                    )}
+                    ))}
                 </div>
             </div>
         )}
 
-        {/* Projects */}
-        {(data.projects?.length > 0 || !data.hasData) && (
+        {(data.projects?.length > 0) && (
             <div>
                 <h3 className="text-xl font-bold text-gray-900 border-b-2 border-gray-200 pb-2 mb-4 uppercase tracking-wide">Projects</h3>
                 <div className="space-y-4">
-                    {data.projects?.length > 0 ? data.projects.map((proj, i) => (
+                    {data.projects.map((proj, i) => (
                         <div key={i}>
                             <h4 className="font-bold text-md text-gray-900">{proj.title}</h4>
                             <p className="text-sm text-gray-600 mt-1 text-left break-words">{proj.desc}</p>
                         </div>
-                    )) : (
-                        <div className="text-gray-400 italic text-sm">Add projects...</div>
-                    )}
+                    ))}
                 </div>
             </div>
         )}

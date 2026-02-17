@@ -1,102 +1,219 @@
 import React from "react";
 
 export default function ModernTemplate({ data }) {
-  return (
-    <div className="h-full w-full bg-white text-gray-800 font-sans p-8 box-border" style={{ minHeight: "297mm" }}>
-      
-      {/* HEADER */}
-      <div className="border-b-4 border-blue-600 pb-4 mb-6">
-        <h1 className="text-4xl font-extrabold text-blue-800 uppercase tracking-wide">
-            {data.personal.name || "YOUR NAME"}
-        </h1>
-        <div className="flex flex-wrap gap-3 mt-2 text-sm text-gray-600 font-medium">
-            {data.personal.email && <span>📧 {data.personal.email}</span>}
-            {data.personal.phone && <span>📱 {data.personal.phone}</span>}
-            {data.personal.location && <span>📍 {data.personal.location}</span>}
-            {data.personal.linkedin && <span>🔗 {data.personal.linkedin}</span>}
-            {data.personal.portfolio && <span>🌐 {data.personal.portfolio}</span>}
-        </div>
+  const bulletLines = (text) =>
+    text
+      ? text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+      : [];
+
+  const SectionTitle = ({ children }) => (
+    <div className="mt-6">
+      <div className="flex items-center gap-2">
+        <h2 className="text-sm font-semibold tracking-wide text-gray-900">
+          {children}
+        </h2>
       </div>
+      <div className="mt-1 h-px bg-red-500" />
+    </div>
+  );
 
-      {/* SUMMARY */}
-      {(data.summary || !data.hasData) && (
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-blue-700 mb-2 uppercase tracking-wider border-b border-gray-300 pb-1">Professional Profile</h2>
-            <p className="text-sm leading-relaxed text-gray-700 text-left break-words">
-                {data.summary || <span className="text-gray-400 italic">Add your professional summary...</span>}
-            </p>
-          </div>
-      )}
+  const hasAnyPersonal =
+    data.personal.name ||
+    data.personal.email ||
+    data.personal.phone ||
+    data.personal.location ||
+    data.personal.linkedin ||
+    data.personal.github ||
+    data.personal.portfolio;
 
-      {/* EXPERIENCE */}
-      {(data.experience?.length > 0 || !data.hasData) && (
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-blue-700 mb-3 uppercase tracking-wider border-b border-gray-300 pb-1">Experience</h2>
-          <div className="space-y-4">
-            {data.experience?.length > 0 ? data.experience.map((exp, i) => (
-              <div key={i}>
-                <div className="flex justify-between items-baseline">
-                    <h3 className="font-bold text-lg text-gray-900">{exp.title}</h3>
+  const isCompletelyEmpty = !data.hasData && !hasAnyPersonal;
+
+  const sampleData = {
+    personal: {
+      name: "Alex Chen",
+      location: "San Francisco, CA",
+      phone: "+1 555 123 4567",
+      email: "alex.chen@example.com",
+      linkedin: "linkedin.com/in/alexchen",
+      github: "github.com/alexchen",
+      portfolio: "alexchen.dev",
+    },
+    summary:
+      "Software Engineer with 3+ years of experience building scalable web applications, specializing in React, Node.js, and cloud-native architectures.",
+    experience: [
+      {
+        title: "Software Engineer · TechCorp",
+        desc: `Built and maintained React-based dashboards used by 5,000+ monthly users.
+Improved API performance by 30% by optimizing queries and caching responses.
+Collaborated with designers and PMs to ship features in 2-week sprints.`,
+      },
+      {
+        title: "Frontend Developer · StartupX",
+        desc: `Implemented responsive UI components in React and Tailwind CSS.
+Integrated REST APIs and improved error handling and loading states.
+Worked closely with founders to rapidly prototype new ideas.`,
+      },
+    ],
+    education: [
+      {
+        title: "B.Tech in Computer Science · ABC University",
+        desc: "2018 – 2022 · GPA: 8.5/10",
+      },
+    ],
+    projects: [
+      {
+        title: "Personal Portfolio Website",
+        desc: `Built a responsive portfolio using React and Tailwind CSS.
+Integrated contact form and project gallery with smooth animations.`,
+      },
+    ],
+    skills: [
+      { title: "Languages", desc: "JavaScript, TypeScript, Python" },
+      { title: "Frontend", desc: "React, Next.js, Tailwind CSS" },
+      { title: "Backend", desc: "Node.js, Express, MongoDB" },
+      { title: "Tools", desc: "Git, Docker, AWS (basic)" },
+    ],
+  };
+
+  const displayData = isCompletelyEmpty
+    ? {
+        ...data,
+        ...sampleData,
+        personal: { ...sampleData.personal, ...data.personal },
+      }
+    : data;
+
+  const contactsLine = [
+    displayData.personal.location,
+    displayData.personal.phone,
+    displayData.personal.email,
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+
+  const linksLine = [
+    displayData.personal.linkedin &&
+      `LinkedIn: ${displayData.personal.linkedin}`,
+    displayData.personal.github && `GitHub: ${displayData.personal.github}`,
+    displayData.personal.portfolio && displayData.personal.portfolio,
+  ]
+    .filter(Boolean)
+    .join("    ");
+
+  return (
+    <div className="max-w-[800px] mx-auto border border-gray-200 shadow-sm rounded-lg overflow-hidden bg-white text-gray-900 text-sm leading-relaxed">
+      <div className="h-1 bg-red-500" />
+
+      <div className="px-8 pt-6 pb-8">
+        {displayData.personal.name && (
+          <h1 className="text-2xl font-bold text-gray-900">
+            {displayData.personal.name}
+          </h1>
+        )}
+
+        {displayData.summary && (
+          <p className="mt-1 text-sm text-gray-800">
+            {displayData.summary}
+          </p>
+        )}
+
+        {contactsLine && (
+          <p className="mt-3 text-xs text-gray-700">
+            {contactsLine}
+          </p>
+        )}
+
+        {linksLine && (
+          <p className="mt-1 text-xs text-red-500">
+            {linksLine}
+          </p>
+        )}
+
+        {displayData.experience.length > 0 && (
+          <>
+            <SectionTitle>EXPERIENCE</SectionTitle>
+            <div className="mt-3 space-y-4">
+              {displayData.experience.map((exp, i) => {
+                const lines = bulletLines(exp.desc);
+                return (
+                  <div key={i}>
+                    <div className="font-semibold text-gray-900">
+                      {exp.title}
+                    </div>
+                    {lines.length > 0 && (
+                      <ul className="mt-1 ml-5 list-disc space-y-1 text-gray-800">
+                        {lines.map((line, j) => (
+                          <li key={j}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {displayData.education.length > 0 && (
+          <>
+            <SectionTitle>EDUCATION</SectionTitle>
+            <div className="mt-3 space-y-1">
+              {displayData.education.map((edu, i) => (
+                <div key={i}>
+                  <div className="font-semibold text-gray-900">
+                    {edu.title}
+                  </div>
+                  {edu.desc && (
+                    <p className="text-gray-800">{edu.desc}</p>
+                  )}
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-line mt-1 text-left break-words">{exp.desc}</p>
-              </div>
-            )) : (
-              <div className="text-gray-400 italic text-sm">Add experience to populate this section...</div>
-            )}
-          </div>
-        </div>
-      )}
+              ))}
+            </div>
+          </>
+        )}
 
-      {/* PROJECTS */}
-      {(data.projects?.length > 0 || !data.hasData) && (
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-blue-700 mb-3 uppercase tracking-wider border-b border-gray-300 pb-1">Projects</h2>
-          <div className="space-y-4">
-            {data.projects?.length > 0 ? data.projects.map((proj, i) => (
-              <div key={i}>
-                <h3 className="font-bold text-md text-gray-900">{proj.title}</h3>
-                <p className="text-sm text-gray-700 mt-1 text-left break-words">{proj.desc}</p>
-              </div>
-            )) : (
-              <div className="text-gray-400 italic text-sm">Add projects here...</div>
-            )}
-          </div>
-        </div>
-      )}
+        {displayData.skills.length > 0 && (
+          <>
+            <SectionTitle>SKILLS</SectionTitle>
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1">
+              {displayData.skills.map((s, i) => (
+                <div key={i} className="text-gray-800">
+                  <span className="font-semibold">{s.title}: </span>
+                  <span>{s.desc}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
 
-      {/* EDUCATION */}
-      {(data.education?.length > 0 || !data.hasData) && (
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-blue-700 mb-3 uppercase tracking-wider border-b border-gray-300 pb-1">Education</h2>
-          <div className="space-y-3">
-            {data.education?.length > 0 ? data.education.map((edu, i) => (
-              <div key={i}>
-                <h3 className="font-bold text-md text-gray-900">{edu.title}</h3>
-                <p className="text-sm text-gray-600">{edu.desc}</p>
-              </div>
-            )) : (
-              <div className="text-gray-400 italic text-sm">Add education details...</div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* SKILLS */}
-      {(data.skills?.length > 0 || !data.hasData) && (
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-blue-700 mb-3 uppercase tracking-wider border-b border-gray-300 pb-1">Skills</h2>
-          <div className="flex flex-wrap gap-2">
-            {data.skills?.length > 0 ? data.skills.map((skill, i) => (
-              <span key={i} className="bg-gray-100 text-gray-800 px-3 py-1 rounded text-sm font-medium border border-gray-200">
-                {skill.title}
-              </span>
-            )) : (
-              <div className="text-gray-400 italic text-sm">Add skills...</div>
-            )}
-          </div>
-        </div>
-      )}
-
+        {displayData.projects.length > 0 && (
+          <>
+            <SectionTitle>PROJECTS</SectionTitle>
+            <div className="mt-3 space-y-3">
+              {displayData.projects.map((proj, i) => {
+                const lines = bulletLines(proj.desc);
+                return (
+                  <div key={i}>
+                    <div className="font-semibold text-gray-900">
+                      {proj.title}
+                    </div>
+                    {lines.length > 0 && (
+                      <ul className="mt-1 ml-5 list-disc space-y-1 text-gray-800">
+                        {lines.map((line, j) => (
+                          <li key={j}>{line}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

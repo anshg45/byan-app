@@ -14,7 +14,6 @@ import SavedDrawer from '../shared/SavedDrawer'
 import { motion } from 'framer-motion'
 import ATSPage from "./ats/ATSPage";
 import AuthPage from "./auth/AuthPage";
-import storage from '../utils/storage';
 
 const pageVariants = {
   initial: { opacity: 0, y: 6 },
@@ -22,25 +21,29 @@ const pageVariants = {
   exit: { opacity: 0, y: -6 }
 }
 
-export default function BYANWebsite(){
+export default function BYANWebsite({ initialPage = 'home' }){
 
   const [currentPage, setCurrentPage] = useState(() => {
-    return storage.getItem('byan:page') || 'home'
+    try {
+      return localStorage.getItem('byan:page') || initialPage
+    } catch {
+      return initialPage
+    }
   })
 
   const [savedJobs, setSavedJobs] = useState(() => {
-    try { return JSON.parse(storage.getItem('byan:savedJobs') || '[]') }
+    try { return JSON.parse(localStorage.getItem('byan:savedJobs') || '[]') }
     catch { return [] }
   })
 
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   useEffect(()=>{
-    storage.setItem('byan:page', currentPage)
+    try{ localStorage.setItem('byan:page', currentPage) }catch{}
   }, [currentPage])
 
   useEffect(()=>{
-    storage.setItem('byan:savedJobs', JSON.stringify(savedJobs))
+    try{ localStorage.setItem('byan:savedJobs', JSON.stringify(savedJobs)) }catch{}
   }, [savedJobs])
 
   const toggleSave = (op) => {
@@ -49,8 +52,8 @@ export default function BYANWebsite(){
   }
 
   const openDetailFromList = (op) => {
-    storage.setItem('byan:lastOpen', op.id)
-    storage.setItem('byan:selected', JSON.stringify(op))
+    localStorage.setItem('byan:lastOpen', op.id)
+    localStorage.setItem('byan:selected', JSON.stringify(op))
     setCurrentPage('detail')
   }
 
@@ -77,7 +80,7 @@ export default function BYANWebsite(){
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white bg-black">
 
       <Nav
         currentPage={currentPage}
@@ -86,16 +89,18 @@ export default function BYANWebsite(){
         onOpenSaved={() => setDrawerOpen(true)}
       />
 
-      <motion.div
-        key={currentPage}
-        initial="initial"
-        animate="enter"
-        exit="exit"
-        variants={pageVariants}
-        transition={{ duration: 0.22 }}
-      >
-        {render()}
-      </motion.div>
+      <div className="max-w-7xl mx-auto px-3 pb-8">
+        <motion.div
+          key={currentPage}
+          initial="initial"
+          animate="enter"
+          exit="exit"
+          variants={pageVariants}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+        >
+          {render()}
+        </motion.div>
+      </div>
 
       <SavedDrawer
         open={drawerOpen}

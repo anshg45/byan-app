@@ -1,67 +1,70 @@
-import React, { forwardRef } from "react";
+import React from "react";
 import ModernTemplate from "./templates/modern";
 import MinimalTemplate from "./templates/minimal";
 import ElegantTemplate from "./templates/elegant";
 import ProfessionalTemplate from "./templates/professional";
 import CreativeTemplate from "./templates/creative";
-import ClassicTemplate from "./templates/classic";
+import CompactTemplate from "./templates/compact";
+import CorporateTemplate from "./templates/corporate";
+import AcademicTemplate from "./templates/academic";
+import SeniorTemplate from "./templates/senior";
 
-const ResumePreview = forwardRef(({ template, formData }, ref) => {
+export default function ResumePreview({ template, formData, resumeRef }) {
 
-  if (template === "modern" || template === "gradient" || template === "modern_prof") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <ModernTemplate data={formData} />
-        </div>
-    );
-  }
+  const cleanData = {
+    personal: formData.personal || {},
+    summary: formData.summary || "",
+    education: formData.education || [],
+    experience: formData.experience || [],
+    leadership: formData.leadership || [],
+    projects: formData.projects || [],
+    research: formData.research || [],
+    certifications: formData.certifications || [],
+    skills: formData.skills || [],
+  };
 
-  if (template === "minimal" || template === "compact") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <MinimalTemplate data={formData} />
-        </div>
-    );
-  }
+  const hasData =
+    !!cleanData.summary ||
+    cleanData.education.length > 0 ||
+    cleanData.experience.length > 0 ||
+    cleanData.projects.length > 0 ||
+    cleanData.skills.length > 0;
 
-  if (template === "elegant") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <ElegantTemplate data={formData} />
-        </div>
-    );
-  }
+  const dataWithFlags = { ...cleanData, hasData };
 
-  if (template === "classic") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <ClassicTemplate data={formData} />
-        </div>
-    );
-  }
+  const renderTemplate = () => {
+    switch (template) {
+      case "modern":
+        return <ModernTemplate data={dataWithFlags} />;
+      case "minimal":
+        return <MinimalTemplate data={dataWithFlags} />;
+      case "elegant":
+        return <ElegantTemplate data={dataWithFlags} />;
+      case "classic":
+        return <AcademicTemplate data={dataWithFlags} />;
+      case "professional":
+        return <ProfessionalTemplate data={dataWithFlags} />;
+      case "creative":
+        return <CreativeTemplate data={dataWithFlags} />;
+      case "compact":
+        return <CompactTemplate data={dataWithFlags} />;
+      case "corporate":
+        return <CorporateTemplate data={dataWithFlags} />;
+      case "academic":
+        return <AcademicTemplate data={dataWithFlags} />;
+      case "senior":
+        return <SeniorTemplate data={dataWithFlags} />;
+      default:
+        return <ModernTemplate data={dataWithFlags} />;
+    }
+  };
 
-  if (template === "professional" || template === "timeline") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <ProfessionalTemplate data={formData} />
-        </div>
-    );
-  }
-
-  if (template === "creative") {
-    return (
-        <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-            <CreativeTemplate data={formData} />
-        </div>
-    );
-  }
-
-  // Fallback to Classic
   return (
-      <div ref={ref} className="bg-white shadow-2xl mx-auto overflow-hidden relative" style={{ width: '210mm', minHeight: '297mm' }}>
-        <ClassicTemplate data={formData} />
-      </div>
+    <div
+      ref={resumeRef}
+      className="bg-white text-black min-h-[90vh] overflow-y-auto"
+    >
+      {renderTemplate()}
+    </div>
   );
-});
-
-export default ResumePreview;
+}

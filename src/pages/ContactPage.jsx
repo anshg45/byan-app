@@ -11,7 +11,7 @@ export default function ContactPage(){
           <input value={form.name} onChange={(e)=>setForm({...form, name:e.target.value})} placeholder="Name" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg" />
           <input value={form.email} onChange={(e)=>setForm({...form, email:e.target.value})} placeholder="Email" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg" />
           <textarea value={form.message} onChange={(e)=>setForm({...form, message:e.target.value})} rows={5} className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg" />
-          <button className="px-4 py-2 bg-cyan-600 rounded-lg">Send</button>
+          <button className="px-4 py-2 bg-red-600 rounded-lg">Send</button>
         </form>
       </div>
     </main>

@@ -4,14 +4,20 @@ export default function CompactTemplate({ data }) {
   return (
     <div className="p-4 text-sm font-sans leading-tight">
 
-      <h1 className="text-2xl font-bold">{data.personal.name || "Your Name"}</h1>
+      {data.personal.name && (
+        <h1 className="text-2xl font-bold">{data.personal.name}</h1>
+      )}
 
       <p>
         {data.personal.email} • {data.personal.phone} • {data.personal.location}
       </p>
 
-      <h2 className="font-bold mt-2">Summary</h2>
-      <p>{data.summary || "Write a short professional summary here"}</p>
+      {data.summary && (
+        <>
+          <h2 className="font-bold mt-2">Summary</h2>
+          <p>{data.summary}</p>
+        </>
+      )}
 
       <h2 className="font-bold mt-2">Experience</h2>
       {data.experience?.map((e,i)=>(

@@ -1,42 +1,29 @@
-import dotenv from "dotenv";
-dotenv.config();
-
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
-
 export async function generateSuggestions(resume, jd, matched, missing, score) {
   try {
-    const prompt = `
-Resume:
-${resume}
+    const topMatched = matched.slice(0, 8);
+    const topMissing = missing.slice(0, 8);
 
-Job Description:
-${jd}
+    let text = "";
 
-Matched keywords: ${matched.join(", ")}
-Missing keywords: ${missing.join(", ")}
+    if (score >= 80) {
+      text += `Great alignment with the job description (approx. ${score}/100).\n`;
+    } else if (score >= 60) {
+      text += `Good baseline match (approx. ${score}/100) with room to strengthen specific skills.\n`;
+    } else {
+      text += `Current match is on the lower side (approx. ${score}/100). Consider tightening the resume against the JD.\n`;
+    }
 
-ATS Score: ${score}
+    if (topMatched.length) {
+      text += `\nAlready covered well:\n- ${topMatched.join("\n- ")}\n`;
+    }
 
-Give professional suggestions to improve the resume for this job.
-Return ONLY plain text (no JSON).
-    `;
+    if (topMissing.length) {
+      text += `\nConsider weaving these keywords into your bullets where they are genuinely true:\n- ${topMissing.join("\n- ")}\n`;
+    }
 
-    const response = await client.responses.create({
-      model: "gpt-4.1-mini",
-      input: prompt
-    });
+    text += `\nMake sure your strongest projects and experiences directly mirror the language of the job description, especially in the first half of the resume.`;
 
-    const suggestions =
-      response.output_text ||
-      response.output?.[0]?.content?.[0]?.text ||
-      "No suggestions available.";
-
-    return suggestions;
-
+    return text;
   } catch (err) {
     console.error("Suggestion generator error:", err);
     return "Error generating suggestions.";

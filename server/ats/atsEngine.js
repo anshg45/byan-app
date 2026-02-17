@@ -3,9 +3,8 @@ import { extractKeywords } from "./atsKeywords.js";
 import { calculateScore } from "./atsScore.js";
 import { generateSuggestions } from "./atsSuggestions.js";
 
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
+const client = OPENAI_API_KEY ? new OpenAI({ apiKey: OPENAI_API_KEY }) : null;
 
 // Clean text helper
 function clean(text) {
@@ -37,15 +36,16 @@ export async function analyzeATS(resumeText, jdText) {
     // Score
     const score = calculateScore(matched, missing);
 
-    // GPT Suggestions
     let suggestions = "No suggestions available.";
-    try {
-      const gptResponse = await client.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "user",
-            content: `
+
+    if (client) {
+      try {
+        const gptResponse = await client.chat.completions.create({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "user",
+              content: `
 Resume:
 ${resumeText}
 
@@ -54,16 +54,19 @@ ${jdText}
 
 Give 6 short bullet-point suggestions on how to improve the resume for this job.
 `,
-          },
-        ],
-      });
+            },
+          ],
+        });
 
-      suggestions =
-        gptResponse.choices?.[0]?.message?.content ||
-        "No suggestions available.";
-    } catch (err) {
-      console.log("GPT error, using fallback.");
-      suggestions = generateSuggestions(matched, missing);
+        suggestions =
+          gptResponse.choices?.[0]?.message?.content ||
+          "No suggestions available.";
+      } catch (err) {
+        console.log("GPT error, using fallback.");
+        suggestions = await generateSuggestions(resumeText, jdText, matched, missing, score);
+      }
+    } else {
+      suggestions = await generateSuggestions(resumeText, jdText, matched, missing, score);
     }
 
     return {

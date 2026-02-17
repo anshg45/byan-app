@@ -22,7 +22,7 @@ export default function TemplateSelector({ selectedTemplate, setTemplate }) {
           key={t}
           onClick={() => setTemplate(t)}
           className={`border rounded-xl cursor-pointer p-3 text-center
-            ${selectedTemplate === t ? "border-cyan-400 shadow-cyan-400 shadow-lg" : "border-gray-700"}
+            ${selectedTemplate === t ? "border-red-500 shadow-red-500 shadow-lg" : "border-gray-700"}
           `}
         >
           <div className="h-32 bg-gray-900 rounded-lg flex items-center justify-center text-gray-400 text-sm">

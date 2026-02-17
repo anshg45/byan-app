@@ -19,10 +19,14 @@ export default function App() {
         <AnimatePresence mode="wait">
           <Routes>
 
-            {/* Homepage */}
             <Route path="/" element={<BYANWebsite />} />
 
-            {/* Auth Pages */}
+            <Route path="/resume-builder" element={<BYANWebsite initialPage="resume-builder" />} />
+
+            <Route path="/ats-check" element={<BYANWebsite initialPage="ats" />} />
+
+            <Route path="/dashboard" element={<BYANWebsite initialPage="dashboard" />} />
+
             <Route path="/signup" element={<Signup />} />
             <Route path="/login" element={<Login />} />
 
